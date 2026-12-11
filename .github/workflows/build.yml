@@ -8,6 +8,8 @@ name: Build release
 #
 # Secret BURROW_SOURCE_TOKEN: a fine-grained token with read-only access to
 # Contents of thakurcoderz/burrow (to check out the source).
+# Secrets TAURI_SIGNING_PRIVATE_KEY (+ _PASSWORD): sign the macOS update
+# package, which the app checks against the public key it was built with.
 on:
   schedule:
     - cron: "*/30 * * * *"
@@ -132,6 +134,13 @@ jobs:
           ref: ${{ env.TAG }}
           token: ${{ secrets.BURROW_SOURCE_TOKEN }}
       - run: echo "VERSION=${TAG#v}" >> "$GITHUB_ENV"
+      - name: Check the updater key is set
+        env:
+          KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+        run: |
+          [ -n "$KEY" ] || { echo "::error::secret TAURI_SIGNING_PRIVATE_KEY is not set"; exit 1; }
+          pub=$(jq -r '.plugins.updater.pubkey // ""' apps/burrow-ui/src-tauri/tauri.conf.json)
+          case "$pub" in ""|REPLACE_*) echo "::error::the app has no updater public key"; exit 1;; esac
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
         with:
@@ -142,11 +151,14 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Build Burrow.app and the .dmg
+      - name: Build Burrow.app, the .dmg and the signed update package
         working-directory: apps/burrow-ui
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
         run: |
           npm ci
-          npx tauri build --bundles app,dmg
+          npx tauri build --bundles app,dmg --config '{"bundle":{"createUpdaterArtifacts":true}}'
       - name: Collect
         run: |
           mkdir dist
@@ -154,6 +166,18 @@ jobs:
           test -x "$app/Contents/MacOS/burrowd" && test -x "$app/Contents/MacOS/burrow"
           cp apps/burrow-ui/src-tauri/target/release/bundle/dmg/*.dmg "dist/Burrow_${VERSION}_aarch64.dmg"
           tar -C target/release -czf "dist/burrow-${VERSION}-macos-aarch64.tar.gz" burrowd burrow
+          # In-place updates: the app fetches latest.json from the newest
+          # release and installs the package after checking its signature.
+          b=apps/burrow-ui/src-tauri/target/release/bundle/macos
+          pkg="Burrow_${VERSION}_aarch64.app.tar.gz"
+          cp "$b/Burrow.app.tar.gz" "dist/$pkg"
+          cp "$b/Burrow.app.tar.gz.sig" "dist/$pkg.sig"
+          jq -n --arg v "$VERSION" --arg sig "$(cat "$b/Burrow.app.tar.gz.sig")" \
+            --arg url "https://github.com/${{ github.repository }}/releases/download/${TAG}/$pkg" \
+            --arg date "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
+            '{version: $v, notes: ("Burrow " + $v), pub_date: $date,
+              platforms: {"darwin-aarch64": {signature: $sig, url: $url}}}' > dist/latest.json
+          cat dist/latest.json
       - uses: actions/upload-artifact@v4
         with:
           name: macos
@@ -182,6 +206,8 @@ jobs:
           Linux: download Burrow_${v}_amd64.deb, then
               sudo apt install ./Burrow_${v}_amd64.deb
               burrow setup
+
+          Already on Burrow for macOS? Install it from the app (Settings or the update badge): it updates in place.
 
           macOS (Apple Silicon): open Burrow_${v}_aarch64.dmg and drag Burrow to Applications.
           It isn't notarized yet, so macOS says \"Apple could not verify Burrow\". Allow it once:
