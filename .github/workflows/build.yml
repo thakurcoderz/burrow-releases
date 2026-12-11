@@ -65,7 +65,7 @@ jobs:
     env:
       TAG: ${{ needs.resolve.outputs.tag }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           repository: ${{ env.SOURCE }}
           ref: ${{ env.TAG }}
@@ -89,7 +89,7 @@ jobs:
             .
             apps/burrow-ui/src-tauri
       - run: cargo build --release --locked -p burrowd -p burrow
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
       - name: Build the .deb (desktop app with burrowd and burrow inside)
@@ -114,7 +114,7 @@ jobs:
           [ "$(dpkg-deb -f "$deb" Package)" = burrow-desktop ]
           dpkg-deb -c "$deb" | grep -E 'usr/bin/(burrowd|burrow|burrow-desktop)$'
           tar -C target/release -czf "dist/burrow-${VERSION}-linux-x86_64.tar.gz" burrowd burrow
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: linux
           path: dist/*
@@ -128,7 +128,7 @@ jobs:
     env:
       TAG: ${{ needs.resolve.outputs.tag }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           repository: ${{ env.SOURCE }}
           ref: ${{ env.TAG }}
@@ -148,7 +148,7 @@ jobs:
             .
             apps/burrow-ui/src-tauri
       - run: cargo build --release --locked -p burrowd -p burrow
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
       - name: Build Burrow.app, the .dmg and the signed update package
@@ -178,7 +178,7 @@ jobs:
             '{version: $v, notes: ("Burrow " + $v), pub_date: $date,
               platforms: {"darwin-aarch64": {signature: $sig, url: $url}}}' > dist/latest.json
           cat dist/latest.json
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: macos
           path: dist/*
@@ -192,7 +192,7 @@ jobs:
       TAG: ${{ needs.resolve.outputs.tag }}
       GH_TOKEN: ${{ github.token }}
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           path: dist
           merge-multiple: true
