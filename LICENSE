@@ -1,0 +1,20 @@
+Copyright (c) 2026 thakurcoderz. All rights reserved.
+
+Burrow is proprietary software. You may download it and use it free of
+charge, for personal and commercial work, under the Burrow terms of service:
+
+  https://burrow-website-steel.vercel.app/docs/terms/
+
+Those terms say what you may and may not do. In short, you may not sell
+Burrow, share modified copies of it, or remove its name or notices. This
+licence gives you no rights to Burrow's source code.
+
+Burrow downloads and runs software made by others (PHP, Node.js, the
+databases and other services, and tools such as Composer). Each of those is
+under its own licence from its own publisher.
+
+BURROW IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED,
+INCLUDING THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE
+AND NON-INFRINGEMENT. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY CLAIM,
+DAMAGES OR OTHER LIABILITY ARISING FROM, OUT OF OR IN CONNECTION WITH BURROW
+OR ITS USE.
