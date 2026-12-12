@@ -6,9 +6,11 @@ name: Build release
 #  - every 30 minutes: builds the newest v* tag that has no release here yet;
 #  - or by hand: Actions → Build release → Run, for a given tag.
 #
-# Secret BURROW_SOURCE_TOKEN: a fine-grained token for thakurcoderz/burrow
-# with Contents read (to check out the source) and write (to record each
-# release there too, with its changelog; read-only just skips that).
+# Secret BURROW_SOURCE_TOKEN: a fine-grained token with read-only access to
+# Contents of thakurcoderz/burrow (to check out the source).
+# Secret BURROW_RECORD_TOKEN (optional): a fine-grained token with Contents
+# read and write on thakurcoderz/burrow, used only to record each release
+# there too, with its changelog. Without it that step is skipped.
 # Secrets TAURI_SIGNING_PRIVATE_KEY (+ _PASSWORD): sign the macOS update
 # package, which the app checks against the public key it was built with.
 on:
@@ -82,6 +84,7 @@ jobs:
           repository: ${{ env.SOURCE }}
           ref: ${{ env.TAG }}
           token: ${{ secrets.BURROW_SOURCE_TOKEN }}
+          persist-credentials: false
       - name: Check the tag matches the version
         run: |
           v="${TAG#v}"
@@ -145,6 +148,7 @@ jobs:
           repository: ${{ env.SOURCE }}
           ref: ${{ env.TAG }}
           token: ${{ secrets.BURROW_SOURCE_TOKEN }}
+          persist-credentials: false
       - run: echo "VERSION=${TAG#v}" >> "$GITHUB_ENV"
       - name: Check the updater key is set
         env:
@@ -238,12 +242,13 @@ jobs:
           fi
       - name: Record the release in the source repository
         env:
-          GH_TOKEN: ${{ secrets.BURROW_SOURCE_TOKEN }}
+          GH_TOKEN: ${{ secrets.BURROW_RECORD_TOKEN }}
         run: |
+          if [ -z "$GH_TOKEN" ]; then echo "::warning::secret BURROW_RECORD_TOKEN is not set, so the release is not recorded in $SOURCE"; exit 0; fi
           if gh release view "$TAG" -R "$SOURCE" >/dev/null 2>&1; then echo "already recorded"; exit 0; fi
           notes="${CHANGES:+Changes:
           $CHANGES
 
           }Downloads: https://github.com/$GITHUB_REPOSITORY/releases/tag/$TAG"
           gh release create "$TAG" -R "$SOURCE" --verify-tag --title "Burrow ${TAG#v}" --notes "$notes" \
-            || echo "::warning::Could not record the release in $SOURCE: BURROW_SOURCE_TOKEN needs Contents read and write there."
+            || echo "::warning::Could not record the release in $SOURCE: BURROW_RECORD_TOKEN needs Contents read and write there."
