@@ -3,8 +3,10 @@ name: Build release
 # Builds a Burrow release from the (private) source repository and publishes
 # it here, publicly. This repository is public, so its Actions minutes,
 # macOS included, are free.
-#  - every 30 minutes: builds the newest v* tag that has no release here yet;
-#  - or by hand: Actions → Build release → Run, for a given tag.
+#  - started by the source repository's "Test and release" workflow, for a
+#    tag whose tests all passed there;
+#  - or by hand: Actions → Build release → Run, for a given tag (this skips
+#    the source repository's tests).
 #
 # Secret BURROW_SOURCE_TOKEN: a fine-grained token with read-only access to
 # Contents of thakurcoderz/burrow (to check out the source).
@@ -14,8 +16,6 @@ name: Build release
 # Secrets TAURI_SIGNING_PRIVATE_KEY (+ _PASSWORD): sign the macOS update
 # package, which the app checks against the public key it was built with.
 on:
-  schedule:
-    - cron: "*/30 * * * *"
   workflow_dispatch:
     inputs:
       tag:
