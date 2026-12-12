@@ -10,6 +10,9 @@ name: Build release
 #
 # Secret BURROW_SOURCE_TOKEN: a fine-grained token with read-only access to
 # Contents of thakurcoderz/burrow (to check out the source).
+# Secret WEBSITE_TOKEN: a fine-grained token for thakurcoderz/burrow-website
+# with Actions read and write, to start its "Sync download link" once a
+# release is published (the download button and the app's update check).
 # Secrets TAURI_SIGNING_PRIVATE_KEY (+ _PASSWORD): sign the macOS update
 # package, which the app checks against the public key it was built with.
 on:
@@ -237,3 +240,10 @@ jobs:
           else
             gh release create "$TAG" dist/* -R "$GITHUB_REPOSITORY" --title "Burrow $v" --notes "$notes"
           fi
+      - name: Update the website's download link
+        env:
+          GH_TOKEN: ${{ secrets.WEBSITE_TOKEN }}
+        run: |
+          if [ -z "$GH_TOKEN" ]; then echo "::warning::secret WEBSITE_TOKEN is not set: run Sync download link in thakurcoderz/burrow-website by hand"; exit 0; fi
+          gh workflow run "Sync download link" -R thakurcoderz/burrow-website -f tag="$TAG" \
+            || echo "::warning::could not start Sync download link in thakurcoderz/burrow-website: WEBSITE_TOKEN needs Actions read and write there"
