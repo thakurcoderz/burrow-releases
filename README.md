@@ -1,6 +1,6 @@
 # Burrow releases
 
-Downloads for [Burrow](https://burrow-website-steel.vercel.app), the Laravel
+Downloads for [Burrow](https://burrow.thakurcoder.com), the Laravel
 development environment. Get the newest version from
 [Releases](https://github.com/thakurcoderz/burrow-releases/releases/latest):
 
@@ -30,7 +30,7 @@ then installs it:
 Running it again updates in place and restarts `burrowd`. For a specific
 version, pipe it to `BURROW_VERSION=0.3.2 sh` instead of `sh`.
 
-Install instructions: https://burrow-website-steel.vercel.app/docs/install/
+Install instructions: https://burrow.thakurcoder.com/docs/install/
 
 The builds are made by this repository's workflow from Burrow's source at the
 release tag.

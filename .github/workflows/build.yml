@@ -214,7 +214,7 @@ jobs:
               xattr -dr com.apple.quarantine /Applications/Burrow.app
           or System Settings → Privacy & Security → Open Anyway.
 
-          Docs: https://burrow-website-steel.vercel.app/docs/install/"
+          Docs: https://burrow.thakurcoder.com/docs/install/"
           if gh release view "$TAG" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             gh release upload "$TAG" dist/* -R "$GITHUB_REPOSITORY" --clobber
           else
