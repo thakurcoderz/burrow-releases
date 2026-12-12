@@ -245,5 +245,5 @@ jobs:
           GH_TOKEN: ${{ secrets.WEBSITE_TOKEN }}
         run: |
           if [ -z "$GH_TOKEN" ]; then echo "::warning::secret WEBSITE_TOKEN is not set: run Sync download link in thakurcoderz/burrow-website by hand"; exit 0; fi
-          gh workflow run "Sync download link" -R thakurcoderz/burrow-website -f tag="$TAG" \
+          gh workflow run "Sync download link" -R thakurcoderz/burrow-website --ref main -f tag="$TAG" \
             || echo "::warning::could not start Sync download link in thakurcoderz/burrow-website: WEBSITE_TOKEN needs Actions read and write there"
