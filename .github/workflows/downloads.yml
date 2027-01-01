@@ -1,0 +1,46 @@
+name: Download counts
+
+# Once a day, adds a row to downloads.csv with the total downloads so far of
+# every release, by kind of file. GitHub only keeps the running total, so
+# this is the only history. Running it again the same day replaces the row.
+on:
+  schedule:
+    - cron: "17 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: download-counts
+
+jobs:
+  count:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Count
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api --paginate "repos/$GITHUB_REPOSITORY/releases?per_page=100" > releases.json
+          row=$(jq -rs --arg day "$(date -u +%F)" '
+            [.[][].assets[]] as $files
+            | def total(re): [$files[] | select(.name | test(re)) | .download_count] | add // 0;
+            [$day, total("\\.deb$"), total("\\.dmg$"), total("\\.app\\.tar\\.gz$"),
+             total("^burrow-.*\\.tar\\.gz$")] | map(tostring) | join(",")' releases.json)
+          rm releases.json
+          [ -f downloads.csv ] || echo "date,linux_deb,mac_dmg,mac_updates,command_line" > downloads.csv
+          sed -i "/^${row%%,*},/d" downloads.csv
+          echo "$row" >> downloads.csv
+          tail -n 2 downloads.csv | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Save
+        run: |
+          git add downloads.csv
+          if git diff --cached --quiet; then echo "nothing new"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -qm "Download counts $(date -u +%F)"
+          git pull -q --rebase
+          git push -q

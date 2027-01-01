@@ -34,3 +34,6 @@ Install instructions: https://burrow.thakurcoder.com/docs/install/
 
 The builds are made by this repository's workflow from Burrow's source at the
 release tag.
+
+`downloads.csv` has the total downloads so far, one row a day, from the counts
+GitHub shows for each file. It counts downloads, not people.
