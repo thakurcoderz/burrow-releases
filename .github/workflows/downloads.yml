@@ -3,6 +3,7 @@ name: Download counts
 # Once a day, adds a row to downloads.csv with the total downloads so far of
 # every release, by kind of file. GitHub only keeps the running total, so
 # this is the only history. Running it again the same day replaces the row.
+# badge.json is the number on the README badge: everything but in-app updates.
 on:
   schedule:
     - cron: "17 3 * * *"
@@ -34,10 +35,13 @@ jobs:
           [ -f downloads.csv ] || echo "date,linux_deb,mac_dmg,mac_updates,command_line" > downloads.csv
           sed -i "/^${row%%,*},/d" downloads.csv
           echo "$row" >> downloads.csv
+          IFS=, read -r _ deb dmg _ cli <<< "$row"
+          jq -n --arg n "$((deb + dmg + cli))" \
+            '{schemaVersion: 1, label: "downloads", message: $n, color: "blue"}' > badge.json
           tail -n 2 downloads.csv | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Save
         run: |
-          git add downloads.csv
+          git add downloads.csv badge.json
           if git diff --cached --quiet; then echo "nothing new"; exit 0; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

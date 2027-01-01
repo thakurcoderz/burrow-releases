@@ -1,5 +1,8 @@
 # Burrow releases
 
+[![Downloads](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fthakurcoderz%2Fburrow-releases%2Fmain%2Fbadge.json)](downloads.csv)
+[![Latest release](https://img.shields.io/github/v/release/thakurcoderz/burrow-releases)](https://github.com/thakurcoderz/burrow-releases/releases/latest)
+
 Downloads for [Burrow](https://burrow.thakurcoder.com), the Laravel
 development environment. Get the newest version from
 [Releases](https://github.com/thakurcoderz/burrow-releases/releases/latest):
@@ -36,4 +39,5 @@ The builds are made by this repository's workflow from Burrow's source at the
 release tag.
 
 `downloads.csv` has the total downloads so far, one row a day, from the counts
-GitHub shows for each file. It counts downloads, not people.
+GitHub shows for each file. It counts downloads, not people. The badge adds them
+up without in-app updates.
